@@ -1,0 +1,91 @@
+name: Monthly Coupon Scrape & Deploy PWA
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    # UTC 00:10 on the 1st of every month = Taiwan time (UTC+8) 08:10 on the 1st
+    - cron: "10 0 1 * *"
+  workflow_dispatch:
+    inputs:
+      force_scrape:
+        description: "立即重新爬取所有連鎖餐廳最新優惠？"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scraper dependencies
+        run: pip install beautifulsoup4
+
+      - name: Run monthly scraper & export static JSON
+        env:
+          TZ: Asia/Taipei
+        run: |
+          SHOULD_SCRAPE="false"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            SHOULD_SCRAPE="true"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_scrape }}" != "false" ]; then
+            SHOULD_SCRAPE="true"
+          elif [ ! -f "static/data/coupons.json" ]; then
+            SHOULD_SCRAPE="true"
+          fi
+
+          if [ "$SHOULD_SCRAPE" = "true" ]; then
+            echo "Running live scraper and exporting static/data/coupons.json..."
+            python export_static.py --scrape --trigger "github_${{ github.event_name }}"
+          else
+            echo "Using committed static/data/coupons.json for fast deploy."
+          fi
+
+      - name: Commit refreshed coupons.json back to repo
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          if ! git diff --quiet static/data/coupons.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add static/data/coupons.json
+            git commit -m "chore: auto-update monthly restaurant coupons [skip ci]"
+            git push
+          else
+            echo "No changes in static/data/coupons.json"
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static PWA artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "static"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

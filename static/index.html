@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5a36" />
+  <meta name="description" content="台灣連鎖速食、披薩、咖啡與外送平台優惠代碼速查口袋，每月 1 號自動更新，支援離線查碼與一鍵複製跳轉。" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="優惠碼口袋" />
+  <title>優惠碼口袋｜連鎖餐廳優惠代碼中心</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Clean Header -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="app-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="10" fill="url(#logoGrad)"/>
+            <path d="M9 12.5C9 11.12 10.12 10 11.5 10H20.5C21.88 10 23 11.12 23 12.5V14.2C21.9 14.2 21 15.1 21 16.2C21 17.3 21.9 18.2 23 18.2V19.5C23 20.88 21.88 22 20.5 22H11.5C10.12 22 9 20.88 9 19.5V18.2C10.1 18.2 11 17.3 11 16.2C11 15.1 10.1 14.2 9 14.2V12.5Z" fill="#fff"/>
+            <path d="M14.2 18.4L17.8 13.6" stroke="#FF5A36" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="14.1" cy="14.1" r="1.1" fill="#FF5A36"/>
+            <circle cx="17.9" cy="17.9" r="1.1" fill="#FF5A36"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#FF6B4A"/>
+                <stop offset="1" stop-color="#E11D48"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">優惠碼口袋</h1>
+          <div class="schedule-pill" id="schedulePill" title="系統將於每月1號自動爬取更新所有連鎖餐廳優惠">
+            <span class="pulse-dot"></span>
+            <span id="scheduleText">每月 1 號自動更新</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-install hidden" id="btnInstallApp" type="button" title="安裝到手機桌面，像原生 App 一樣開啟">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>安裝 App</span>
+        </button>
+
+        <button class="btn btn-ghost" id="btnOpenFavorites" type="button" title="查看已收藏的優惠代碼">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <span>收藏</span>
+          <span class="count-chip" id="favTotalBadge">0</span>
+        </button>
+
+        <button class="btn btn-ghost" id="btnOpenAdd" type="button" title="手動新增自訂優惠碼">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新增代碼</span>
+        </button>
+
+        <button class="btn btn-primary" id="btnRefreshAll" type="button" title="立即從網路爬取最新優惠代碼">
+          <svg class="ico spin-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span id="refreshBtnLabel">立即更新</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Calm Intro + Category Tabs & Compact Search -->
+    <section class="control-strip">
+      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="餐廳分類">
+        <button class="tab-pill active" data-category="all" type="button">全部品牌</button>
+        <button class="tab-pill" data-category="fastfood" type="button">速食炸雞</button>
+        <button class="tab-pill" data-category="pizza" type="button">披薩</button>
+        <button class="tab-pill" data-category="cafe" type="button">咖啡飲品</button>
+        <button class="tab-pill" data-category="delivery" type="button">外送平台</button>
+      </div>
+
+      <div class="global-search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearchInput" type="search" placeholder="跨品牌搜尋：蛋撻、買一送一..." autocomplete="off" />
+      </div>
+    </section>
+
+    <!-- Main View: Ultra-Clean Restaurant Icon Grid -->
+    <main class="main-stage">
+      <p class="stage-hint" id="stageHint">點選任一餐廳圖示，立即展開當期優惠代碼與內容說明</p>
+
+      <div class="restaurant-grid" id="restaurantGrid" aria-live="polite">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Global Search Results Section (only visible when typing in global search) -->
+      <section class="global-results hidden" id="globalResultsSection">
+        <div class="global-results-head">
+          <h2 id="globalResultsTitle">搜尋結果</h2>
+          <button class="btn-link" id="btnClearGlobalSearch" type="button">返回品牌圖示</button>
+        </div>
+        <div class="coupon-list" id="globalResultsList"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span id="footerMeta">載入中...</span>
+    </footer>
+  </div>
+
+  <!-- Modal 1: Restaurant Coupon Popup -->
+  <div class="modal-backdrop hidden" id="restaurantModal" role="dialog" aria-modal="true" aria-labelledby="modalBrandName">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-brand-info">
+          <div class="modal-brand-icon" id="modalBrandIcon"></div>
+          <div>
+            <div class="modal-title-row">
+              <h2 id="modalBrandName">餐廳名稱</h2>
+              <span class="source-tag" id="modalSourceTag">即時同步</span>
+            </div>
+            <p class="modal-sub" id="modalBrandSub">點選代碼即可快速複製</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <a class="icon-btn" id="modalOrderLink" href="#" target="_blank" rel="noopener noreferrer" title="前往官方訂餐／優惠頁面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <button class="icon-btn" id="modalRefreshBrandBtn" type="button" title="單獨重新抓取此餐廳優惠">
+            <svg class="spin-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="icon-btn close-btn" id="closeRestaurantModal" type="button" aria-label="關閉視窗">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-toolbar">
+        <div class="modal-search-box">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="modalSearchInput" type="search" placeholder="篩選代碼或餐點關鍵字（如：蛋撻、炸雞、買一送一）" autocomplete="off" />
+        </div>
+        <div class="modal-filter-row">
+          <div class="filter-chips" id="modalFilterChips">
+            <button class="chip active" data-filter="all" type="button">全部</button>
+            <button class="chip" data-filter="has_code" type="button">有優惠碼</button>
+            <button class="chip" data-filter="under100" type="button">$100以下</button>
+            <button class="chip" data-filter="favorites" type="button">已收藏</button>
+            <button class="chip" data-filter="custom" type="button">自訂新增</button>
+          </div>
+          <button class="btn-mini-add" id="modalAddForBrandBtn" type="button">＋ 新增此店代碼</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalCouponList">
+        <!-- Coupon cards rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: My Favorites Popup -->
+  <div class="modal-backdrop hidden" id="favoritesModal" role="dialog" aria-modal="true" aria-labelledby="favoritesModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-brand-info">
+          <div class="modal-brand-icon fav-badge-icon">
+            <svg viewBox="0 0 24 24" fill="#fff" width="24" height="24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <div>
+            <h2 id="favoritesModalTitle">我的收藏優惠碼</h2>
+            <p class="modal-sub">跨品牌快速取用你最常用的優惠代碼，每月更新時也會自動保留</p>
+          </div>
+        </div>
+        <button class="icon-btn close-btn" id="closeFavoritesModal" type="button" aria-label="關閉">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="favoritesCouponList"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Custom Coupon Popup -->
+  <div class="modal-backdrop hidden" id="addCouponModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <div class="modal-brand-info">
+          <div class="modal-brand-icon add-badge-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" width="24" height="24"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <div>
+            <h2 id="addModalTitle">手動新增優惠碼</h2>
+            <p class="modal-sub">自訂的優惠代碼會永久保留，不受每月爬蟲覆蓋影響</p>
+          </div>
+        </div>
+        <button class="icon-btn close-btn" id="closeAddModal" type="button" aria-label="關閉">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form class="custom-form" id="addCouponForm">
+        <div class="form-row-2">
+          <label class="field">
+            <span>所屬餐廳 <em class="req">*</em></span>
+            <select id="formRestaurant" required></select>
+          </label>
+          <label class="field">
+            <span>優惠代碼</span>
+            <input id="formCode" type="text" placeholder="例如：40596 或 BK299" maxlength="28" />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>優惠標題 <em class="req">*</em></span>
+            <input id="formTitle" type="text" placeholder="例如：蛋撻炸雞超值個人餐" required maxlength="60" />
+          </label>
+          <label class="field">
+            <span>優惠價格（選填）</span>
+            <input id="formPrice" type="number" min="0" max="9999" placeholder="例如：129" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>優惠內容說明</span>
+          <textarea id="formDesc" rows="3" placeholder="例如：咔啦脆雞×1 ＋ 原味蛋撻×2 ＋ 小杯冰紅茶×1（限外帶自取）"></textarea>
+        </label>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>有效期限（選填）</span>
+            <input id="formValid" type="text" placeholder="例如：2026-12-31" maxlength="30" />
+          </label>
+          <label class="field checkbox-field">
+            <input id="formFav" type="checkbox" checked />
+            <span>新增時同時加入「我的收藏」</span>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="btnCancelAdd" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">儲存優惠碼</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Copy / Status Toast (supports one-tap jump action) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

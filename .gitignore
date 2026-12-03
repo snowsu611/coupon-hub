@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/coupons.db
+data/coupons.db-journal
+.DS_Store
+Thumbs.db
