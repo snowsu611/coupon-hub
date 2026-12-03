@@ -108,10 +108,18 @@
     delivery: "去外送平台 ↗",
   };
 
-  // LocalStorage keys for static PWA mode (device-local favorites & custom coupons)
+  // LocalStorage keys for static PWA mode (device-local favorites, custom coupons & theme)
   const STORAGE_KEYS = {
     FAVORITES: "coupon_hub_favorites_v1",
     CUSTOM: "coupon_hub_custom_v1",
+    THEME: "coupon_hub_theme_v1",
+  };
+
+  const THEME_CONFIG = {
+    orange: { label: "橘白經典", metaColor: "#ff5a36" },
+    dark: { label: "黑夜風", metaColor: "#0b0f17" },
+    tiffany: { label: "Tiffany 綠", metaColor: "#0abab5" },
+    gray: { label: "簡約灰白", metaColor: "#3f3f46" },
   };
 
   // App State
@@ -147,6 +155,7 @@
   const elBtnRefreshAll = $("btnRefreshAll");
   const elRefreshBtnLabel = $("refreshBtnLabel");
   const elBtnInstallApp = $("btnInstallApp");
+  const elThemeSwitcher = $("themeSwitcher");
   const elToast = $("toast");
 
   // Modals
@@ -1050,6 +1059,62 @@
     }
   }
 
+  // --- Theme Switcher (4 direct dots) ---
+  function applyTheme(themeKey, { announce = false } = {}) {
+    const key = THEME_CONFIG[themeKey] ? themeKey : "orange";
+    const cfg = THEME_CONFIG[key];
+    document.documentElement.setAttribute("data-theme", key);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", cfg.metaColor);
+    }
+
+    if (elThemeSwitcher) {
+      elThemeSwitcher.querySelectorAll(".theme-dot").forEach((dot) => {
+        const isActive = dot.dataset.theme === key;
+        dot.classList.toggle("active", isActive);
+        dot.setAttribute("aria-checked", isActive ? "true" : "false");
+      });
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, key);
+    } catch {
+      // Ignore storage restrictions
+    }
+
+    if (announce) {
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate(12);
+        } catch {
+          // Ignore
+        }
+      }
+      showToast(`已切換為「${cfg.label}」配色`);
+    }
+  }
+
+  function initThemeSwitcher() {
+    let saved = "orange";
+    try {
+      const stored = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (stored && THEME_CONFIG[stored]) saved = stored;
+    } catch {
+      // Ignore
+    }
+    applyTheme(saved, { announce: false });
+
+    if (elThemeSwitcher) {
+      elThemeSwitcher.addEventListener("click", (e) => {
+        const dot = e.target.closest(".theme-dot");
+        if (!dot || !dot.dataset.theme) return;
+        applyTheme(dot.dataset.theme, { announce: true });
+      });
+    }
+  }
+
   // --- PWA Registration & Android Install Prompt ---
   function initPwaFeatures() {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
@@ -1212,6 +1277,7 @@
 
   // --- Bootstrap ---
   async function init() {
+    initThemeSwitcher();
     initPwaFeatures();
     bindEvents();
     await detectRuntimeMode();
